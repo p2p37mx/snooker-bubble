@@ -87,6 +87,17 @@ class MainActivity : Activity() {
             Handler(Looper.getMainLooper()).postDelayed({ refresh() }, 300)
         }, lp(top = 10))
 
+        root.addView(button("📷 قراءة باركود من الاستوديو", 0xFF0EA5E9.toInt()) {
+            startActivity(Intent(this, QrActivity::class.java))
+        }, lp(top = 10))
+        root.addView(button("🔄 تحديث التطبيق", 0xFF0F766E.toInt()) { Updater.check(this) }, lp(top = 10))
+        root.addView(TextView(this).apply {
+            text = "النسخة: " + Updater.currentVersion(this@MainActivity)
+            textSize = 12f
+            setTextColor(0xFF6B7280.toInt())
+            gravity = Gravity.CENTER
+        }, lp(top = 4))
+
         root.addView(CheckBox(this).apply {
             text = "أول ما تشتغل الفقاعة تطفي كل التطبيقات"
             textSize = 15f

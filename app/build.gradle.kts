@@ -11,8 +11,8 @@ android {
         applicationId = "com.alwan.accessbubble"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
 
     // مفتاح توقيع ثابت: حتى التحديثات تنزل فوق القديم بدون حذف (والصلاحية تبقى)
@@ -36,4 +36,8 @@ android {
         abortOnError = false
         checkReleaseBuilds = false
     }
+}
+
+dependencies {
+    implementation("com.google.zxing:core:3.5.3")
 }

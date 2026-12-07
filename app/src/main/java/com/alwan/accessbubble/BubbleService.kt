@@ -227,9 +227,17 @@ class BubbleService : Service() {
             refresh()
         }, weightLp())
         row.addView(btn(c, "سدّ", 0xFF6B7280.toInt()) { closePanel() }, weightLp())
+        val row2 = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+        row2.addView(btn(c, "📷 باركود من الصور", 0xFF0EA5E9.toInt()) {
+            closePanel()
+            startActivity(Intent(this, QrActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }, weightLp())
         root.addView(row, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(10) })
+        root.addView(row2, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6) })
 
         val w = min(resources.displayMetrics.widthPixels - dp(24), dp(380))
         val p = WindowManager.LayoutParams(
