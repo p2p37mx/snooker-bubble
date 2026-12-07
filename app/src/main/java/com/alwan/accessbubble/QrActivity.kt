@@ -189,6 +189,7 @@ class QrActivity : Activity() {
         val t = r.second
         text = t
         out.text = "✅ انقرا\n\n$t"
+        zainCash(t)
         actions.addView(button("نسخ 📋", 0xFF16A34A.toInt()) {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("qr", t))
             Toast.makeText(this, "انسخ ✔", Toast.LENGTH_SHORT).show()
@@ -207,6 +208,32 @@ class QrActivity : Activity() {
             ))
         }, lp(8))
         actions.addView(button("صورة ثانية", 0xFF6B7280.toInt()) { pick() }, lp(8))
+    }
+
+    /** كود «التعبئة من خلال الوكيل» مال زين كاش: يطلع رقم الزبون والوقت الباقي */
+    private fun zainCash(t: String) {
+        val j = try { org.json.JSONObject(t.trim()) } catch (e: Exception) { return }
+        val msisdn = j.optString("MSISDN")
+        if (msisdn.isEmpty()) return
+        val local = if (msisdn.startsWith("964")) "0" + msisdn.removePrefix("964") else msisdn
+        val exp = j.optString("EXPIRY").toLongOrNull()
+        val info = StringBuilder("💳 طلب تعبئة زين كاش\n\n📱 رقم الزبون: $local")
+        if (exp != null) {
+            val left = (exp - System.currentTimeMillis()) / 1000
+            val at = java.text.SimpleDateFormat("hh:mm a", java.util.Locale("ar")).format(java.util.Date(exp))
+            info.append(
+                if (left > 0) "\n⏱️ باقي: ${left / 60} دقيقة و ${left % 60} ثانية (ينتهي $at)"
+                else "\n⛔ الكود منتهي (انتهى $at) — اطلب من الزبون كود جديد"
+            )
+        }
+        val ref = j.optString("TRANSACTIONREFERENCE")
+        if (ref.isNotEmpty()) info.append("\n🔖 المرجع: $ref")
+        out.text = info.toString()
+        actions.addView(button("نسخ رقم الزبون 📋", 0xFF7C3AED.toInt()) {
+            getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText("رقم", local))
+            Toast.makeText(this, "انسخ الرقم $local ✔", Toast.LENGTH_SHORT).show()
+        }, 0, lp(0))
     }
 
     private fun rounded(c: Int) = GradientDrawable().apply {
