@@ -234,6 +234,48 @@ class QrActivity : Activity() {
                 .setPrimaryClip(ClipData.newPlainText("رقم", local))
             Toast.makeText(this, "انسخ الرقم $local ✔", Toast.LENGTH_SHORT).show()
         }, 0, lp(0))
+        actions.addView(button("فتح زين كاش للوكيل 🟦", 0xFF0891B2.toInt()) {
+            getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText("رقم", local))
+            openZainAgent(local)
+        }, 1, lp(8))
+    }
+
+    /** يلگه تطبيق «زين كاش للوكيل» ويفتحه (والرقم بالحافظة جاهز للصق) */
+    private fun findZainAgent(): String? {
+        val pm = packageManager
+        val apps = pm.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
+        )
+        fun score(pkg: String, label: String): Int {
+            val l = label.lowercase(); val p = pkg.lowercase()
+            val zain = l.contains("زين كاش") || l.contains("zain cash") || l.contains("zaincash") || p.contains("zaincash")
+            if (!zain) return 0
+            val agent = l.contains("وكيل") || l.contains("للو") || l.contains("agent") || p.contains("agent")
+            return if (agent) 2 else 1
+        }
+        return apps.map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+            .maxByOrNull { score(it.first, it.second) }
+            ?.takeIf { score(it.first, it.second) > 0 }?.first
+    }
+
+    private fun openZainAgent(number: String) {
+        val pkg = findZainAgent()
+        if (pkg == null) {
+            Toast.makeText(this, "ما لگيت تطبيق زين كاش للوكيل", Toast.LENGTH_LONG).show()
+            return
+        }
+        // إذا التطبيق يستقبل نص نرسله مباشرة، وإلا نفتحه بس
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, number).setPackage(pkg)
+        val i = if (send.resolveActivity(packageManager) != null) send
+                else packageManager.getLaunchIntentForPackage(pkg)
+        try {
+            startActivity(i)
+            Toast.makeText(this, "الرقم $number منسوخ — الصقه بخانة الرقم", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "ما گدرت أفتحه", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun rounded(c: Int) = GradientDrawable().apply {
