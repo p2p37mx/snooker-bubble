@@ -199,12 +199,34 @@ class BubbleService : Service() {
             }
             elevation = dp(10).toFloat()
         }
-        root.addView(TextView(c).apply {
+        val head = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(TextView(c).apply {
             text = "🛡️ إمكانية الوصول"
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(0xFF1E3A8A.toInt())
-        })
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        // زر ✕ = إغلاق الفقاعة نهائياً
+        head.addView(TextView(c).apply {
+            text = "✕"
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFFDC2626.toInt())
+            }
+            setOnClickListener {
+                closePanel()
+                toast("انطفت الفقاعة")
+                stopSelf()
+            }
+        }, LinearLayout.LayoutParams(dp(38), dp(38)))
+        root.addView(head)
         root.addView(TextView(c).apply {
             text = "شغّل بس التطبيق اللي تريده:"
             textSize = 13f

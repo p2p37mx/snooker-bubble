@@ -132,7 +132,10 @@ class MainActivity : Activity() {
         }
         root.addView(list, lp(top = 8))
 
-        root.addView(TextView(this).apply {
+        val guideBtn = button("📖 طريقة التنصيب والاستخدام ▾", 0xFF475569.toInt()) {}
+        root.addView(guideBtn, lp(top = 20))
+        val guide = TextView(this).apply {
+            visibility = View.GONE
             textSize = 14f
             setTextColor(0xFF374151.toInt())
             textDirection = View.TEXT_DIRECTION_RTL
@@ -163,7 +166,40 @@ class MainActivity : Activity() {
                 • ضغطة مطوّلة = إطفاء الكل فوراً.
                 • اسحبها لأي مكان يريحك.
             """.trimIndent()
-        }, lp(top = 20))
+        }
+        root.addView(guide, lp(top = 8))
+        guideBtn.setOnClickListener {
+            val open = guide.visibility != View.VISIBLE
+            guide.visibility = if (open) View.VISIBLE else View.GONE
+            guideBtn.text = if (open) "📖 طريقة التنصيب والاستخدام ▴" else "📖 طريقة التنصيب والاستخدام ▾"
+        }
+
+        // تطوير: علي حميد (الاسم يفتح واتساب)
+        val credit = android.text.SpannableStringBuilder("تطوير: ")
+        val st = credit.length
+        credit.append("علي حميد")
+        credit.setSpan(object : android.text.style.ClickableSpan() {
+            override fun onClick(w: View) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/9647703000874")))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "ما لگيت واتساب", Toast.LENGTH_SHORT).show()
+                }
+            }
+            override fun updateDrawState(ds: android.text.TextPaint) {
+                ds.color = 0xFF16A34A.toInt()
+                ds.isUnderlineText = false
+                ds.isFakeBoldText = true
+            }
+        }, st, credit.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        root.addView(TextView(this).apply {
+            text = credit
+            textSize = 15f
+            setTextColor(0xFF6B7280.toInt())
+            gravity = Gravity.CENTER
+            movementMethod = android.text.method.LinkMovementMethod.getInstance()
+            highlightColor = Color.TRANSPARENT
+        }, lp(top = 24))
 
         setContentView(ScrollView(this).apply { addView(root) })
 
