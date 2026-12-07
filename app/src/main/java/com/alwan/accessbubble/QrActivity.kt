@@ -216,6 +216,7 @@ class QrActivity : Activity() {
         val msisdn = j.optString("MSISDN")
         if (msisdn.isEmpty()) return
         val local = if (msisdn.startsWith("964")) "0" + msisdn.removePrefix("964") else msisdn
+        val short = local.removePrefix("0") // لخانة +964 بتطبيق الوكيل
         val exp = j.optString("EXPIRY").toLongOrNull()
         val info = StringBuilder("💳 طلب تعبئة زين كاش\n\n📱 رقم الزبون: $local")
         if (exp != null) {
@@ -229,15 +230,15 @@ class QrActivity : Activity() {
         val ref = j.optString("TRANSACTIONREFERENCE")
         if (ref.isNotEmpty()) info.append("\n🔖 المرجع: $ref")
         out.text = info.toString()
-        actions.addView(button("نسخ رقم الزبون 📋", 0xFF7C3AED.toInt()) {
+        actions.addView(button("نسخ رقم الزبون 📋 ($short)", 0xFF7C3AED.toInt()) {
             getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("رقم", local))
-            Toast.makeText(this, "انسخ الرقم $local ✔", Toast.LENGTH_SHORT).show()
+                .setPrimaryClip(ClipData.newPlainText("رقم", short))
+            Toast.makeText(this, "انسخ $short ✔ (بدون صفر، لخانة +964)", Toast.LENGTH_SHORT).show()
         }, 0, lp(0))
         actions.addView(button("فتح زين كاش للوكيل 🟦", 0xFF0891B2.toInt()) {
             getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("رقم", local))
-            openZainAgent(local)
+                .setPrimaryClip(ClipData.newPlainText("رقم", short))
+            openZainAgent(short)
         }, 1, lp(8))
     }
 
