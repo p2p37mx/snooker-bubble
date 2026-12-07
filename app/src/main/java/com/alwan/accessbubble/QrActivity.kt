@@ -120,7 +120,7 @@ class QrActivity : Activity() {
         actions.removeAllViews()
         Thread {
             val bmp = load(uri)
-            val res = bmp?.let { decode(it) }
+            val res = bmp?.let { mlkit(it) ?: decode(it)?.let { r -> Pair(r.barcodeFormat.toString(), r.text) } }
             runOnUiThread {
                 if (bmp != null) img.setImageBitmap(bmp)
                 show(res)
@@ -136,6 +136,18 @@ class QrActivity : Activity() {
         contentResolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = s })
         }
+    } catch (e: Exception) {
+        null
+    }
+
+    /** قارئ Google (أقوى ويه الصور المصوّرة واللمعة والشعار بالنص) */
+    private fun mlkit(b: Bitmap): Pair<String, String>? = try {
+        val client = com.google.mlkit.vision.barcode.BarcodeScanning.getClient()
+        val list = com.google.android.gms.tasks.Tasks.await(
+            client.process(com.google.mlkit.vision.common.InputImage.fromBitmap(b, 0))
+        )
+        client.close()
+        list.firstOrNull { !it.rawValue.isNullOrEmpty() }?.let { Pair("Google", it.rawValue!!) }
     } catch (e: Exception) {
         null
     }
@@ -166,7 +178,7 @@ class QrActivity : Activity() {
         return null
     }
 
-    private fun show(r: Result?) {
+    private fun show(r: Pair<String, String>?) {
         actions.removeAllViews()
         if (r == null) {
             text = null
@@ -174,9 +186,9 @@ class QrActivity : Activity() {
             actions.addView(button("جرب صورة ثانية", 0xFF2563EB.toInt()) { pick() }, lp(0))
             return
         }
-        val t = r.text
+        val t = r.second
         text = t
-        out.text = "✅ (${r.barcodeFormat})\n\n$t"
+        out.text = "✅ انقرا\n\n$t"
         actions.addView(button("نسخ 📋", 0xFF16A34A.toInt()) {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("qr", t))
             Toast.makeText(this, "انسخ ✔", Toast.LENGTH_SHORT).show()
